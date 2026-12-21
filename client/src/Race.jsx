@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useThrottle } from "./useThrottle.js";
+import { isPassageCharCorrect, isTypedCharCorrect } from "./typing.js";
 
 const MAX_WRONG = 8;
 
@@ -39,7 +40,7 @@ export default function Race({ room, me, self, send }) {
     if (added > 2) return; // blocks paste and autocomplete
     for (let i = same; i < next.length; i++) {
       stats.current.keys++;
-      if (next[i] === passage[i]) stats.current.correct++;
+      if (isTypedCharCorrect(next, passage, i)) stats.current.correct++;
     }
     // Code mode: indentation is filled in after a correct Enter.
     if (added > 0 && next.endsWith("\n") && firstMistake(next, passage) === next.length)
@@ -49,7 +50,6 @@ export default function Race({ room, me, self, send }) {
     sendProgress({ typed: next, ...stats.current }, next === passage);
   }
 
-  const good = firstMistake(typed, passage);
   const others = room.players.filter((p) => p.id !== self.id && !p.spectator);
 
   return (
@@ -73,7 +73,14 @@ export default function Race({ room, me, self, send }) {
       <pre className={`passage ${room.mode}`} onClick={() => input.current?.focus()}>
         {[...passage].map((ch, i) => {
           const ghosts = others.filter((p) => p.position === i);
-          const cls = [i < good ? "ok" : i < typed.length ? "bad" : "", canType && i === typed.length ? "caret" : ""].join(" ");
+          const cls = [
+            i < typed.length
+              ? isPassageCharCorrect(typed, passage, i)
+                ? "ok"
+                : "bad"
+              : "",
+            canType && i === typed.length ? "caret" : "",
+          ].join(" ");
           return (
             <span key={i} className={cls} style={ghosts.length ? { boxShadow: `inset 0 -3px 0 ${ghosts[0].color}` } : null}
               title={ghosts.map((g) => g.name).join(", ") || undefined}>

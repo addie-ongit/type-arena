@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { io } from "socket.io-client";
 import { createArena } from "./arena.js";
+import { isPassageCharCorrect, isTypedCharCorrect } from "../client/src/typing.js";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -20,6 +21,20 @@ async function setup(opts) {
   };
   return { connect, done: () => { clients.forEach((c) => c.close()); arena.close(); } };
 }
+
+test("mistakes are isolated to the word being typed", () => {
+  const passage = "one quick brown fox";
+  const typed = "one quxck brown fox";
+
+  assert.equal(isPassageCharCorrect(typed, passage, 4), true);
+  assert.equal(isPassageCharCorrect(typed, passage, 5), true);
+  assert.equal(isPassageCharCorrect(typed, passage, 6), false);
+  assert.equal(isPassageCharCorrect(typed, passage, 11), true);
+  assert.equal(isPassageCharCorrect(typed, passage, 17), true);
+
+  assert.equal(isTypedCharCorrect(typed, passage, 6), false);
+  assert.equal(isTypedCharCorrect(typed, passage, 12), true);
+});
 
 test("full race: lobby, countdown, finish, leaderboard, rematch", async () => {
   const { connect, done } = await setup();
