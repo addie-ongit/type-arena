@@ -1,4 +1,4 @@
-# Typing Arena
+# Type Arena
 
 A real-time multiplayer typing race. React + Vite on the client, Node + Express + Socket.IO on the server.
 
