@@ -166,13 +166,13 @@ export function createArena({
       // Reject pasted or scripted bursts that no human could type.
       if (typedChars(typed.slice(0, i)) > (elapsed / 1000 + 1) * maxCharsPerSec) return;
       player.typed = typed;
-      player.position = i;
-      player.progress = Math.floor((i / room.passage.length) * 100);
+      player.position = typed.length;
+      player.progress = Math.floor((typed.length / room.passage.length) * 100);
+      if (Number.isInteger(keys) && Number.isInteger(correct) && keys >= 0 && correct >= 0 && correct <= keys)
+        Object.assign(player, { keys, correct, accuracy: keys ? Math.round((correct / keys) * 100) : 100 });
       // Under one second the figure is noise, so measure over at least a second.
-      player.wpm = Math.round(typedChars(typed.slice(0, i)) / 5 / (Math.max(elapsed, 1000) / 60000));
-      if (Number.isInteger(keys) && Number.isInteger(correct) && keys > 0 && correct >= 0 && correct <= keys)
-        Object.assign(player, { keys, correct, accuracy: Math.round((correct / keys) * 100) });
-      if (typed === room.passage) player.finishMs = elapsed;
+      player.wpm = Math.round(player.keys / 5 / (Math.max(elapsed, 1000) / 60000));
+      if (typed.length === room.passage.length) player.finishMs = elapsed;
       broadcast(room);
       maybeEnd(room);
     });

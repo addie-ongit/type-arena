@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useThrottle } from "./useThrottle.js";
-import { isPassageCharCorrect, isTypedCharCorrect, wrongCharsInCurrentWord } from "./typing.js";
+import { isPassageCharCorrect, isTypedCharCorrect, skipToNextWord, wrongCharsInCurrentWord } from "./typing.js";
 
 const MAX_WRONG = 8;
 
@@ -47,7 +47,20 @@ export default function Race({ room, me, self, send }) {
       next += passage.slice(next.length).match(/^[ \t]*/)[0];
     if (next.length > passage.length || wrongCharsInCurrentWord(next, passage) > MAX_WRONG) return;
     setTyped(next);
-    sendProgress({ typed: next, ...stats.current }, next === passage);
+    sendProgress({ typed: next, ...stats.current }, next.length === passage.length);
+  }
+
+  function onKeyDown(e) {
+    if (!canType || e.key !== " ") return;
+    const next = skipToNextWord(typed, passage);
+    if (next === null) return;
+
+    e.preventDefault();
+    const skippedLetters = [...passage.slice(typed.length, next.length)].filter((ch) => !/\s/.test(ch)).length;
+    stats.current.keys += Math.max(1, skippedLetters);
+    if (/\s/.test(passage[typed.length] || "")) stats.current.correct++;
+    setTyped(next);
+    sendProgress({ typed: next, ...stats.current }, next.length === passage.length);
   }
 
   const others = room.players.filter((p) => p.id !== self.id && !p.spectator);
@@ -93,6 +106,7 @@ export default function Race({ room, me, self, send }) {
       {!self.spectator && (
         <textarea ref={input} className="input" value={typed} onChange={onChange} disabled={!canType}
           aria-label="Type the passage here" placeholder={racing ? "Type here" : "Get ready…"} rows={2}
+          onKeyDown={onKeyDown}
           onPaste={(e) => e.preventDefault()} onDrop={(e) => e.preventDefault()}
           onSelect={(e) => e.target.setSelectionRange(e.target.value.length, e.target.value.length)}
           autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} />

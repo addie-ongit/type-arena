@@ -6,6 +6,21 @@ export function wordSpans(text) {
   }));
 }
 
+export function skipToNextWord(typed, passage) {
+  const words = wordSpans(passage);
+  const currentWordIndex = words.findIndex(
+    ({ start, end }) => typed.length >= start && typed.length < end,
+  );
+  const nextWordIndex = currentWordIndex >= 0
+    ? currentWordIndex + 1
+    : words.findIndex(({ start }) => start >= typed.length);
+  const nextWord = words[nextWordIndex];
+  if (!nextWord) return null;
+
+  const skipped = passage.slice(typed.length, nextWord.start).replace(/\S/g, "~");
+  return typed + skipped;
+}
+
 export function wrongCharsInCurrentWord(typed, passage) {
   if (!typed || /\s/.test(typed[typed.length - 1])) return 0;
 

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { io } from "socket.io-client";
 import { createArena } from "./arena.js";
-import { isPassageCharCorrect, isTypedCharCorrect, wrongCharsInCurrentWord } from "../client/src/typing.js";
+import { isPassageCharCorrect, isTypedCharCorrect, skipToNextWord, wrongCharsInCurrentWord } from "../client/src/typing.js";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -42,6 +42,32 @@ test("mistakes in an earlier word do not block later words", () => {
   assert.equal(wrongCharsInCurrentWord("one quxck brown fox", passage), 0);
   assert.equal(wrongCharsInCurrentWord("one quxck brxwn", passage), 1);
   assert.equal(wrongCharsInCurrentWord("one quxck brown", passage), 0);
+});
+
+test("space skips the rest of the current word and lands at the next word", () => {
+  const passage = "one quick brown fox";
+
+  assert.equal(skipToNextWord("one qu", passage), "one qu~~~ ");
+  assert.equal(skipToNextWord("one quick", passage), "one quick ");
+  assert.equal(skipToNextWord("one quick ", passage), "one quick ~~~~~ ");
+  assert.equal(skipToNextWord("one quick brown fox", passage), null);
+});
+
+test("a player can finish after skipping or mistyping words", async () => {
+  const { connect, done } = await setup();
+  const a = await connect({ name: "A" });
+  a.emit("ready", true);
+  await sleep(160);
+  const text = a.room.passage;
+  const wrong = `~${text.slice(1)}`;
+
+  a.emit("progress", { typed: wrong, keys: 1, correct: 0 });
+  await sleep(30);
+  assert.equal(a.room.players[0].progress, 100);
+  assert.equal(a.room.players[0].position, text.length);
+  assert.notEqual(a.room.players[0].finishMs, null);
+  assert.equal(a.room.status, "finished");
+  done();
 });
 
 test("full race: lobby, countdown, finish, leaderboard, rematch", async () => {
