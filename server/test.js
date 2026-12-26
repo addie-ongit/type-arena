@@ -47,9 +47,9 @@ test("mistakes in an earlier word do not block later words", () => {
 test("space skips the rest of the current word and lands at the next word", () => {
   const passage = "one quick brown fox";
 
-  assert.equal(skipToNextWord("one qu", passage), "one qu~~~ ");
+  assert.equal(skipToNextWord("one qu", passage), "one qu\u200B\u200B\u200B ");
   assert.equal(skipToNextWord("one quick", passage), "one quick ");
-  assert.equal(skipToNextWord("one quick ", passage), "one quick ~~~~~ ");
+  assert.equal(skipToNextWord("one quick ", passage), "one quick \u200B\u200B\u200B\u200B\u200B ");
   assert.equal(skipToNextWord("one quick brown fox", passage), null);
 });
 

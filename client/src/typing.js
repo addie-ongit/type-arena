@@ -1,3 +1,5 @@
+const SKIPPED_CHAR = "\u200B";
+
 export function wordSpans(text) {
   return [...text.matchAll(/\S+/g)].map((match) => ({
     start: match.index,
@@ -17,7 +19,7 @@ export function skipToNextWord(typed, passage) {
   const nextWord = words[nextWordIndex];
   if (!nextWord) return null;
 
-  const skipped = passage.slice(typed.length, nextWord.start).replace(/\S/g, "~");
+  const skipped = passage.slice(typed.length, nextWord.start).replace(/\S/g, SKIPPED_CHAR);
   return typed + skipped;
 }
 
