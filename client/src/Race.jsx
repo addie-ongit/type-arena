@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useThrottle } from "./useThrottle.js";
-import { isPassageCharCorrect, isTypedCharCorrect } from "./typing.js";
+import { isPassageCharCorrect, isTypedCharCorrect, wrongCharsInCurrentWord } from "./typing.js";
 
 const MAX_WRONG = 8;
 
@@ -45,7 +45,7 @@ export default function Race({ room, me, self, send }) {
     // Code mode: indentation is filled in after a correct Enter.
     if (added > 0 && next.endsWith("\n") && firstMistake(next, passage) === next.length)
       next += passage.slice(next.length).match(/^[ \t]*/)[0];
-    if (next.length > passage.length || next.length - firstMistake(next, passage) > MAX_WRONG) return;
+    if (next.length > passage.length || wrongCharsInCurrentWord(next, passage) > MAX_WRONG) return;
     setTyped(next);
     sendProgress({ typed: next, ...stats.current }, next === passage);
   }

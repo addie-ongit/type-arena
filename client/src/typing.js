@@ -6,6 +6,25 @@ export function wordSpans(text) {
   }));
 }
 
+export function wrongCharsInCurrentWord(typed, passage) {
+  if (!typed || /\s/.test(typed[typed.length - 1])) return 0;
+
+  const typedWords = wordSpans(typed);
+  const passageWords = wordSpans(passage);
+  const typedWordIndex = typedWords.findIndex(
+    ({ start, end }) => typed.length - 1 >= start && typed.length - 1 < end,
+  );
+  if (typedWordIndex < 0) return 0;
+
+  const typedWord = typedWords[typedWordIndex];
+  const passageWord = passageWords[typedWordIndex];
+  if (!passageWord) return typedWord.word.length;
+
+  return [...typedWord.word].reduce((wrong, ch, offset) => (
+    wrong + (passageWord.word[offset] !== ch ? 1 : 0)
+  ), 0);
+}
+
 export function isTypedCharCorrect(typed, passage, typedIndex) {
   if (typed[typedIndex] === undefined) return false;
 
