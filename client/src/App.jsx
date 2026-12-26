@@ -14,7 +14,7 @@ export default function App() {
   return (
     <main>
       <header>
-        <h1>Typing Arena</h1>
+        <h1>TypeArena</h1>
         {room && <button className="quiet" onClick={leave}>Leave room {room.code}</button>}
       </header>
       {!online && <p className="banner" role="status">Connection lost. Reconnecting…</p>}
