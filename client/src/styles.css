@@ -3,8 +3,9 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
 main { max-width: 760px; margin: 0 auto; padding: 16px; }
-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
-h1 { font-size: 1.4rem; }
+header { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; }
+h1 { grid-column: 2; margin: 0; font-family: "OffBit Arena Trial (Dot Bold)", "OffBit Arena Trial", sans-serif; font-size: 1.4rem; text-align: center; }
+header > button { grid-column: 3; justify-self: end; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: grid; gap: 14px; max-width: 460px; margin: 0 auto; }
 .card.wide { max-width: none; overflow-x: auto; }
 label { display: grid; gap: 4px; }
@@ -29,6 +30,6 @@ li em { float: right; color: var(--muted); font-style: normal; }
 .ok { color: #1f9d55; }
 .bad { background: #e5484d55; }
 .caret { background: #3563e940; }
-@media (max-width: 560px) { .tracks li { grid-template-columns: 80px 1fr; } .stats { grid-column: 2; } }
+@media (max-width: 560px) { header { grid-template-columns: 1fr; } h1 { grid-column: 1; grid-row: 1; } header > button { grid-column: 1; grid-row: 2; justify-self: center; } .tracks li { grid-template-columns: 80px 1fr; } .stats { grid-column: 2; } }
 button:disabled { opacity: .5; cursor: not-allowed; }
 .or { margin: 0; text-align: center; color: var(--muted); }
